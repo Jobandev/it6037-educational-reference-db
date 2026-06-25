@@ -1,0 +1,22 @@
+const mongoose = require("mongoose");
+
+const articleTypeSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Article type name is required"],
+      trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+  },
+  {
+    timestamps: true,
+    collection: "articleTypes",
+  }
+);
+
+module.exports = mongoose.model("ArticleType", articleTypeSchema);
