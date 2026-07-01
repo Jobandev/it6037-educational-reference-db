@@ -19,4 +19,12 @@ const articleTypeSchema = new mongoose.Schema(
   }
 );
 
+articleTypeSchema.index(
+  { name: 1 },
+  {
+    unique: true,
+    collation: { locale: "en", strength: 2 },
+  }
+);
+
 module.exports = mongoose.model("ArticleType", articleTypeSchema);

@@ -74,6 +74,7 @@ Administrators can:
 * Add articles
 * Modify articles
 * Delete articles
+* Manage user accounts
 
 ---
 
@@ -702,11 +703,19 @@ Reason:
 
 # 21. AUTHENTICATION API
 
-## Register
+## Admin User Management
+
+Public signup is intentionally disabled. Administrators create user accounts so roles are controlled securely.
+
+## Create user
 
 ```text
-POST /api/auth/register
+POST /api/users
 ```
+
+Access:
+
+* Admin only
 
 Request:
 
@@ -724,18 +733,42 @@ Response:
 ```json
 {
   "success": true,
-  "message": "User registered successfully",
+  "message": "User created successfully",
   "data": {
     "user": {
-      "id": "...",
+      "_id": "...",
       "name": "Student User",
       "email": "student@example.com",
       "role": "student"
-    },
-    "token": "jwt-token"
+    }
   }
 }
 ```
+
+## Get users
+
+```text
+GET /api/users
+```
+
+Access:
+
+* Admin only
+
+## Delete user
+
+```text
+DELETE /api/users/:id
+```
+
+Access:
+
+* Admin only
+
+Safeguards:
+
+* Admin cannot delete their own logged-in account.
+* The last admin account cannot be deleted.
 
 ## Login
 
@@ -915,6 +948,7 @@ Article types are mainly needed when creating or editing articles.
 | Add article          |      No |   Yes |   Yes |
 | Edit article         |      No |   Yes |   Yes |
 | Delete article       |      No |    No |   Yes |
+| Manage users         |      No |    No |   Yes |
 
 ---
 
@@ -949,7 +983,7 @@ router.delete(
 
 # 27. VALIDATION RULES
 
-## Register validation
+## Admin user creation validation
 
 * name is required
 * email is required
@@ -1205,13 +1239,14 @@ Testing must cover:
 
 | Test ID | Test                         | Expected         |
 | ------- | ---------------------------- | ---------------- |
-| AUTH-01 | Register student             | 201 Created      |
-| AUTH-02 | Register tutor               | 201 Created      |
-| AUTH-03 | Register admin               | 201 Created      |
-| AUTH-04 | Login valid user             | 200 OK + token   |
-| AUTH-05 | Login wrong password         | 401 Unauthorized |
-| AUTH-06 | Access profile with token    | 200 OK           |
-| AUTH-07 | Access profile without token | 401 Unauthorized |
+| AUTH-01 | Login valid user             | 200 OK + token   |
+| AUTH-02 | Login wrong password         | 401 Unauthorized |
+| AUTH-03 | Access profile with token    | 200 OK           |
+| AUTH-04 | Access profile without token | 401 Unauthorized |
+| AUTH-05 | Admin creates student user   | 201 Created      |
+| AUTH-06 | Student creates user         | 403 Forbidden    |
+| AUTH-07 | Admin gets users             | 200 OK           |
+| AUTH-08 | Admin deletes user           | 200 OK           |
 
 ## Article tests
 
@@ -1302,6 +1337,8 @@ Screenshot:
 * Tutor edit article form
 * Admin dashboard with delete control
 * Delete confirmation
+* Admin user management page
+* Admin create/delete user account
 
 ## GitHub screenshots
 
